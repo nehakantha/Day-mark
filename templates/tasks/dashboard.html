@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Daymark{% endblock %}
+{% block content %}
+<section class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <div class="eyebrow">YOUR OVERVIEW</div>
+    <h1>Good to see you, {{ user.username }}.</h1>
+    <p class="text-muted mb-0">A clear plan makes room for your best work.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">+ Add a task</a>
+</section>
+
+<section class="row g-3 stats-row" aria-label="Task statistics">
+  <div class="col-12 col-sm-4">
+    <div class="stat-card stat-total"><span class="stat-label">Total tasks</span><strong>{{ total_count }}</strong><span class="stat-note">All your tasks</span></div>
+  </div>
+  <div class="col-12 col-sm-4">
+    <div class="stat-card stat-pending"><span class="stat-label">Pending</span><strong>{{ pending_count }}</strong><span class="stat-note">Ready when you are</span></div>
+  </div>
+  <div class="col-12 col-sm-4">
+    <div class="stat-card stat-completed"><span class="stat-label">Completed</span><strong>{{ completed_count }}</strong><span class="stat-note">Look at you go</span></div>
+  </div>
+</section>
+
+<section class="dashboard-columns">
+  <div class="task-section">
+    <div class="section-heading"><div><div class="eyebrow">UP NEXT</div><h2>Pending tasks</h2></div><a href="{% url 'tasks:task_list' %}?status=pending">View all <span aria-hidden="true">→</span></a></div>
+    {% for task in pending_tasks %}
+      {% include "tasks/task_card.html" with compact=True %}
+    {% empty %}
+      <div class="empty-card"><span class="empty-icon">✓</span><h3>Nothing waiting on you</h3><p>Your pending list is clear.</p></div>
+    {% endfor %}
+  </div>
+  <div class="task-section">
+    <div class="section-heading"><div><div class="eyebrow">NICE WORK</div><h2>Recently completed</h2></div><a href="{% url 'tasks:task_list' %}?status=completed">View all <span aria-hidden="true">→</span></a></div>
+    {% for task in completed_tasks %}
+      {% include "tasks/task_card.html" with compact=True %}
+    {% empty %}
+      <div class="empty-card"><span class="empty-icon">✦</span><h3>Every finish starts somewhere</h3><p>Completed tasks will show up here.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

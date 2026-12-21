@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My tasks | Daymark{% endblock %}
+{% block content %}
+<section class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div><div class="eyebrow">YOUR TASKS</div><h1>Everything in one place.</h1><p class="text-muted mb-0">Search, sort, and keep moving forward.</p></div>
+  <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">+ Add a task</a>
+</section>
+
+<form class="filter-bar" method="get" action="{% url 'tasks:task_list' %}">
+  <div class="search-control">
+    <label class="visually-hidden" for="task-search">Search tasks</label>
+    <input class="form-control" id="task-search" type="search" name="q" value="{{ search_query }}" placeholder="Search title or description">
+  </div>
+  <div class="status-control">
+    <label class="visually-hidden" for="task-status">Filter by status</label>
+    <select class="form-select" id="task-status" name="status">
+      <option value="" {% if not selected_status %}selected{% endif %}>All tasks</option>
+      <option value="pending" {% if selected_status == "pending" %}selected{% endif %}>Pending</option>
+      <option value="completed" {% if selected_status == "completed" %}selected{% endif %}>Completed</option>
+    </select>
+  </div>
+  <button class="btn btn-dark" type="submit">Apply filters</button>
+  {% if search_query or selected_status %}<a class="btn btn-light" href="{% url 'tasks:task_list' %}">Clear</a>{% endif %}
+</form>
+
+<div class="list-summary">{% if is_paginated %}Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}{% endif %} {{ paginator.count }} task{{ paginator.count|pluralize }}</div>
+<div class="task-list">
+  {% for task in tasks %}
+    {% include "tasks/task_card.html" %}
+  {% empty %}
+    <div class="empty-card empty-list"><span class="empty-icon">✦</span><h2>No tasks found</h2><p>{% if search_query or selected_status %}Try changing your search or filters.{% else %}Add your first task and get the ball rolling.{% endif %}</p>
+      {% if not search_query and not selected_status %}<a class="btn btn-primary mt-2" href="{% url 'tasks:task_create' %}">Add your first task</a>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% if is_paginated %}
+  <nav class="pagination-wrap" aria-label="Task pages">
+    {% if page_obj.has_previous %}<a class="btn btn-light" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="btn btn-light" href="?q={{ search_query|urlencode }}&status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

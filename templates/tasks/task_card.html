@@ -1,0 +1,21 @@
+<article class="task-card {% if task.is_completed %}is-completed{% endif %}">
+  <div class="task-card-main">
+    <div class="task-card-title-row">
+      <h3 class="task-title {% if task.is_completed %}text-decoration-line-through{% endif %}">{{ task.title }}</h3>
+      <span class="priority-pill priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+    </div>
+    {% if task.description %}<p class="task-description">{{ task.description|linebreaksbr }}</p>{% endif %}
+    <div class="task-meta">
+      {% if task.due_date %}<span>Due {{ task.due_date|date:"M j, Y" }}</span>{% else %}<span>No due date</span>{% endif %}
+      {% if task.is_completed %}<span class="completion-label">Completed</span>{% endif %}
+    </div>
+  </div>
+  <div class="task-actions">
+    <form method="post" action="{% url 'tasks:task_toggle' task.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-sm {% if task.is_completed %}btn-outline-secondary{% else %}btn-outline-success{% endif %}" type="submit">{% if task.is_completed %}Mark pending{% else %}Complete{% endif %}</button>
+    </form>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:task_update' task.pk %}" aria-label="Edit {{ task.title }}">Edit</a>
+    <a class="btn btn-sm btn-outline-danger" href="{% url 'tasks:task_delete' task.pk %}" aria-label="Delete {{ task.title }}">Delete</a>
+  </div>
+</article>
